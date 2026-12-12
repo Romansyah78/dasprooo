@@ -8,6 +8,8 @@
 #include "../model/peminjaman.h"
 #include "ServiceResult.h"
 
+using namespace std;
+
 class CsvRepository;
 
 // Menangani transaksi peminjaman, perubahan tanggal, pengembalian,
@@ -16,8 +18,8 @@ class CsvRepository;
 class BorrowingService {
 public:
     BorrowingService(
-        std::vector<Barang>& daftarBarang,
-        std::vector<Peminjaman>& daftarPeminjaman,
+        vector<Barang>& daftarBarang,
+        vector<Peminjaman>& daftarPeminjaman,
         CsvRepository& repository
     );
 
@@ -27,11 +29,11 @@ public:
     // id transaksi yang berhasil dibuat dikembalikan melalui hasil.idTerkait.
     ServiceResult catatPeminjaman(
         int idBarang,
-        const std::string& namaPeminjam,
-        const std::string& nimPeminjam,
+        const string& namaPeminjam,
+        const string& nimPeminjam,
         int jumlah,
-        const std::string& tanggalKembali,
-        const std::string& catatan = ""
+        const string& tanggalKembali,
+        const string& catatan = ""
     );
 
     // Mengubah batas pengembalian dengan menambah/mengurangi selisih hari.
@@ -45,9 +47,9 @@ public:
 
     // Filter status yang didukung: "Semua", "Dipinjam",
     // "Dikembalikan", dan "Terlambat". Kata kunci mencari nama peminjam.
-    std::vector<Peminjaman> filterPeminjaman(
-        const std::string& kataKunci = "",
-        const std::string& status = "Semua"
+    vector<Peminjaman> filterPeminjaman(
+        const string& kataKunci = "",
+        const string& status = "Semua"
     ) const;
 
     // Status terlambat dihitung, bukan disimpan: transaksi masih "Dipinjam"
@@ -55,11 +57,11 @@ public:
     bool cekTerlambat(const Peminjaman& peminjaman) const;
 
     // Akses baca untuk menampilkan transaksi pada tabel UI.
-    const std::vector<Peminjaman>& daftarPeminjaman() const noexcept;
+    const vector<Peminjaman>& daftarPeminjaman() const noexcept;
 
 private:
-    std::vector<Barang>& daftarBarang_;
-    std::vector<Peminjaman>& daftarPeminjaman_;
+    vector<Barang>& daftarBarang_;
+    vector<Peminjaman>& daftarPeminjaman_;
     CsvRepository& repository_;
 
     int cariIndexBarang(int idBarang) const;

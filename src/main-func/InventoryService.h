@@ -52,4 +52,4 @@ private:
     bool simpanPerubahan();
 };
 
-#endif // LOGISTRACK_INVENTORY_SERVICE_H
+#endif
