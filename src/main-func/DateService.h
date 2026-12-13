@@ -1,6 +1,7 @@
 #ifndef LOGISTRACK_DATE_SERVICE_H
 #define LOGISTRACK_DATE_SERVICE_H
 
+#include <ctime>
 #include <string>
 
 using namespace std;

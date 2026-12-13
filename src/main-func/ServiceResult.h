@@ -19,7 +19,7 @@ enum class pesanError {
 struct ServiceResult {
     bool berhasil;
     pesanError error;
-    std::string pesan;
+    string pesan;
     int idTerkait;
 
     ServiceResult(
@@ -27,11 +27,7 @@ struct ServiceResult {
         pesanError errorCode,
         string message,
         int relatedId = -1
-    )
-        : berhasil(success),
-          error(errorCode),
-          pesan(std::move(message)),
-          idTerkait(relatedId) {}
+    )   : berhasil(success),error(errorCode),pesan(std::move(message)),idTerkait(relatedId) {}
 
     explicit operator bool() const noexcept {
         return berhasil;

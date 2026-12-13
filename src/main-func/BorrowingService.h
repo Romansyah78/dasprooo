@@ -7,14 +7,12 @@
 #include "../model/barang.h"
 #include "../model/peminjaman.h"
 #include "ServiceResult.h"
+#include "DateService.h"
 
 using namespace std;
 
 class CsvRepository;
 
-// Menangani transaksi peminjaman, perubahan tanggal, pengembalian,
-// pencarian, filter, serta perhitungan keterlambatan.
-// Pengembalian hanya dilakukan untuk seluruh jumlah dalam satu transaksi.
 class BorrowingService {
 public:
     BorrowingService(
@@ -57,20 +55,16 @@ public:
     bool cekTerlambat(const Peminjaman& peminjaman) const;
 
     // Akses baca untuk menampilkan transaksi pada tabel UI.
-    const vector<Peminjaman>& daftarPeminjaman() const noexcept;
+    const vector<Peminjaman>& daftarPinjam() const noexcept;
 
 private:
-    vector<Barang>& daftarBarang_;
-    vector<Peminjaman>& daftarPeminjaman_;
-    CsvRepository& repository_;
+    vector<Barang>& daftarBarang;
+    vector<Peminjaman>& daftarPeminjaman;
+    CsvRepository& repository;
 
     int cariIndexBarang(int idBarang) const;
     int cariIndexPeminjaman(int idPeminjaman) const;
     int buatIdPeminjaman() const;
-
-    // Penyimpanan transaksi perlu mempertahankan konsistensi kedua file CSV.
-    // Kontrak repository yang diharapkan:
-    // simpanData(daftarBarang, daftarPeminjaman).
     bool simpanPerubahan();
 };
 

@@ -34,7 +34,7 @@ public:
 
     // Mencari barang berdasarkan bagian dari nama barang (tanpa membedakan
     // huruf besar/kecil). Kata kunci kosong dapat berarti seluruh barang.
-    vector<Barang> cariBarang(const std::string& kataKunci) const;
+    vector<Barang> cariBarang(const string& kataKunci) const;
 
     // Akses baca untuk mengisi tabel barang atau pilihan barang pada dialog.
     const vector<Barang>& daftarBarang() const noexcept;
@@ -42,7 +42,7 @@ public:
 private:
     vector<Barang>& daftarBarang_;
     vector<Peminjaman>& daftarPeminjaman_;
-    CsvRepository& repository_;
+    CsvRepository& repository;
 
     int buatIdBarang() const;
 
