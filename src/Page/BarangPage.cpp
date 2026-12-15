@@ -1,16 +1,19 @@
 #include "BarangPage.h"
-#include"../dialogs/TambahBarangDialog.h
-#include <QVBoxlayout>
+#include "../main-func/InventoryService.h"
+#include "../ui-cpp/dialogs/TambahBarangDialog.h"
+#include <QVBoxLayout>
 #include <QHBoxLayout>
 #include <QFrame>
 #include <QPushButton>
 #include <QHeaderView>
-#include <QMesssageBox>
+#include <QMessageBox>
 
-BarangPage::BarangPage(std::vector<Barang> *daftarBarang,
+using namespace std;
+
+BarangPage::BarangPage(InventoryService& inventoryService,
                        std::function<void()> onDataChangedCallback,
                        QWidget *parent)
-    : QWidget(parent), listBarang(daftarBarang), onDataChanged(onDataChangedCallback)
+    : QWidget(parent), inventoryService(inventoryService), onDataChanged(onDataChangedCallback)
 {
     QVBoxLayout *layout = new QVBoxLayout(this);
     layout->setContentsMargins(32, 28, 32, 28);
@@ -27,22 +30,17 @@ BarangPage::BarangPage(std::vector<Barang> *daftarBarang,
     layout->addWidget(title);
     layout->addWidget(sub);
 
-    // Top Bar: Search + Filter Kategori + Tambah Barang
+    // Top Bar: Search + Tambah Barang
     QHBoxLayout *topBar = new QHBoxLayout();
     searchEdit = new QLineEdit();
     searchEdit->setPlaceholderText("Cari Barang...");
     searchEdit->setFixedWidth(300);
     searchEdit->setObjectName("SearchBox");
 
-    filterKategori = new QComboBox();
-    filterKategori->addItems({"Semua Kategori", "Elektronik", "Perabot", "Perlengkapan", "Lainnya"});
-    filterKategori->setFixedWidth(160);
-
     QPushButton *btnTambah = new QPushButton("+  Tambah Barang");
     btnTambah->setObjectName("PrimaryBtn");
 
     topBar->addWidget(searchEdit);
-    topBar->addWidget(filterKategori);
     topBar->addStretch();
     topBar->addWidget(btnTambah);
     layout->addLayout(topBar);
@@ -104,8 +102,8 @@ BarangPage::BarangPage(std::vector<Barang> *daftarBarang,
     cSub->setStyleSheet("background: transparent; font-size: 12px; color: #6B7280;");
 
     tabelBarang = new QTableWidget();
-    tabelBarang->setColumnCount(6);
-    tabelBarang->setHorizontalHeaderLabels({"ID", "Nama Barang", "Kategori", "Total Stok", "Tersedia", "Catatan"});
+    tabelBarang->setColumnCount(5);
+    tabelBarang->setHorizontalHeaderLabels({"ID", "Nama Barang", "Total Stok", "Tersedia", "Catatan"});
     tabelBarang->horizontalHeader()->setSectionResizeMode(QHeaderView::Stretch);
     tabelBarang->setSelectionBehavior(QAbstractItemView::SelectRows);
     tabelBarang->setEditTriggers(QAbstractItemView::NoEditTriggers);
@@ -119,30 +117,24 @@ BarangPage::BarangPage(std::vector<Barang> *daftarBarang,
 
     connect(btnTambah, &QPushButton::clicked, this, &BarangPage::onTambahBarangClicked);
     connect(searchEdit, &QLineEdit::textChanged, this, &BarangPage::refreshTable);
-    connect(filterKategori, &QComboBox::currentTextChanged, this, &BarangPage::refreshTable);
     connect(tabelBarang, &QTableWidget::itemSelectionChanged, this, &BarangPage::onSelectionChanged);
 }
 
 void BarangPage::refreshTable()
 {
     QString q = searchEdit->text().trimmed();
-    QString kat = filterKategori->currentText();
-
     tabelBarang->setRowCount(0);
     int r = 0;
-    for (const auto &b : *listBarang) {
+    for (const auto &b : inventoryService.daftarBarang()) {
         QString nama = QString::fromStdString(b.nama_barang);
-        QString kategori = QString::fromStdString(b.kategori);
         if (!q.isEmpty() && !nama.contains(q, Qt::CaseInsensitive)) continue;
-        if (kat != "Semua Kategori" && kategori != kat) continue;
 
         tabelBarang->insertRow(r);
         tabelBarang->setItem(r, 0, new QTableWidgetItem(QString::number(b.id_barang)));
         tabelBarang->setItem(r, 1, new QTableWidgetItem(nama));
-        tabelBarang->setItem(r, 2, new QTableWidgetItem(kategori));
-        tabelBarang->setItem(r, 3, new QTableWidgetItem(QString::number(b.stok_total) + " unit"));
-        tabelBarang->setItem(r, 4, new QTableWidgetItem(QString::number(b.stok_tersedia) + " unit"));
-        tabelBarang->setItem(r, 5, new QTableWidgetItem(QString::fromStdString(b.catatan)));
+        tabelBarang->setItem(r, 2, new QTableWidgetItem(QString::number(b.stok_total) + " unit"));
+        tabelBarang->setItem(r, 3, new QTableWidgetItem(QString::number(b.stok_tersedia) + " unit"));
+        tabelBarang->setItem(r, 4, new QTableWidgetItem(QString::fromStdString(b.catatan)));
         r++;
     }
 }
@@ -151,19 +143,17 @@ void BarangPage::onTambahBarangClicked()
 {
     TambahBarangDialog dlg(this);
     if (dlg.exec() == QDialog::Accepted) {
-        int maxId = 0;
-        for (const auto &b : *listBarang) {
-            if (b.id_barang > maxId) maxId = b.id_barang;
-        }
-        Barang baru;
-        baru.id_barang = maxId + 1;
-        baru.nama_barang = dlg.getNamaBarang().toStdString();
-        baru.kategori = dlg.getKategori().toStdString();
-        baru.stok_total = dlg.getJumlah();
-        baru.stok_tersedia = dlg.getJumlah();
-        baru.catatan = dlg.getCatatan().toStdString();
+        ServiceResult hasil = inventoryService.tambahBarang(
+            dlg.getNamaBarang().toStdString(),
+            dlg.getJumlah(),
+            dlg.getCatatan().toStdString()
+        );
 
-        listBarang->push_back(baru);
+        if (!hasil.berhasil) {
+            QMessageBox::warning(this, "Gagal", QString::fromStdString(hasil.pesan));
+            return;
+        }
+
         refreshTable();
         if (onDataChanged) onDataChanged();
         QMessageBox::information(this, "Berhasil", "Barang baru berhasil ditambahkan!");
@@ -175,9 +165,9 @@ void BarangPage::onSelectionChanged()
     int r = tabelBarang->currentRow();
     if (r < 0) return;
     int id = tabelBarang->item(r, 0)->text().toInt();
-    for (const auto &b : *listBarang) {
+    for (const auto &b : inventoryService.daftarBarang()) {
         if (b.id_barang == id) {
-            lblBadge->setText(QString("ID-%1 • %2").arg(b.id_barang).arg(QString::fromStdString(b.kategori)));
+            lblBadge->setText(QString("ID-%1").arg(b.id_barang));
             lblNamaBarang->setText(QString::fromStdString(b.nama_barang));
             lblKetersediaan->setText(QString("%1 / %2 unit").arg(b.stok_tersedia).arg(b.stok_total));
             lblDeskripsi->setText("Catatan: " + QString::fromStdString(b.catatan));

@@ -12,6 +12,8 @@ struct Barang {
     int stok_tersedia;
     string catatan;
 
+    Barang() = default;
+
     Barang(int id, const string& nama, int total, int tersedia, const string& catatan)
         : id_barang(id), nama_barang(nama), stok_total(total), stok_tersedia(tersedia), catatan(catatan) {}
 };

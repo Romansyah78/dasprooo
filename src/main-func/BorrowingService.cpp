@@ -1,6 +1,8 @@
 #include "BorrowingService.h"
 #include "../read-data/readCsv.h"
 
+using namespace std;
+
 BorrowingService::BorrowingService(
     vector<Barang>& daftarBarang,
     vector<Peminjaman>& daftarPeminjaman,
@@ -22,18 +24,18 @@ int BorrowingService::buatIdPeminjaman() const {
 }
 
 int BorrowingService::cariIndexBarang(int idBarang) const {
-    for (size_t i = 1; i < daftarBarang.size() + 1; ++i) {
+    for (size_t i = 0; i < daftarBarang.size(); ++i) {
         if (daftarBarang[i].id_barang == idBarang) {
-            return static_cast<int>(i) - 1;
+            return static_cast<int>(i);
         }
     }
     return -1;
 }
 
 int BorrowingService::cariIndexPeminjaman(int idPeminjaman) const {
-    for (size_t i = 1; i < daftarPeminjaman.size() + 1; ++i) {
+    for (size_t i = 0; i < daftarPeminjaman.size(); ++i) {
         if (daftarPeminjaman[i].id_peminjaman == idPeminjaman) {
-            return static_cast<int>(i) - 1;
+            return static_cast<int>(i);
         }
     }
     return -1;
@@ -67,7 +69,12 @@ ServiceResult BorrowingService::catatPeminjaman(int idBarang,const string& namaP
     peminjamanBaru.status = "Dipinjam";
     peminjamanBaru.catatan = catatan;
     daftarPeminjaman.push_back(peminjamanBaru);
-    return ServiceResult(true, pesanError::None, "Peminjaman berhasil dicatat.");
+    if (!simpanPerubahan()) {
+        daftarPeminjaman.pop_back();
+        barang.stok_tersedia += jumlah;
+        return ServiceResult(false, pesanError::PersistenceError, "Gagal menyimpan data peminjaman.");
+    }
+    return ServiceResult(true, pesanError::None, "Peminjaman berhasil dicatat.", peminjamanBaru.id_peminjaman);
 }
 
 ServiceResult BorrowingService::ubahDurasiPinjam(int idPeminjaman, int selisihHari) {
@@ -86,7 +93,12 @@ ServiceResult BorrowingService::ubahDurasiPinjam(int idPeminjaman, int selisihHa
         return ServiceResult(false, pesanError::InvalidDate, "Tanggal baru tidak valid atau lebih awal dari tanggal pinjam.");
     }
 
+    string tanggalLama = peminjaman.tanggal_kembali;
     peminjaman.tanggal_kembali = tanggalBaru;
+    if (!simpanPerubahan()) {
+        peminjaman.tanggal_kembali = tanggalLama;
+        return ServiceResult(false, pesanError::PersistenceError, "Gagal menyimpan perubahan tanggal pengembalian.");
+    }
     return ServiceResult(true, pesanError::None, "Durasi peminjaman berhasil diubah.");
 }
 
@@ -107,10 +119,18 @@ ServiceResult BorrowingService::catatPengembalian(int idPeminjaman) {
     }
 
     Barang& barang = daftarBarang[indexBarang];
+    int stokLama = barang.stok_tersedia;
+    string tanggalLama = peminjaman.tanggal_dikembalikan;
     barang.stok_tersedia += peminjaman.jumlah;
 
     peminjaman.tanggal_dikembalikan = DateService::ambilTanggalHariIni();
     peminjaman.status = "Dikembalikan";
+    if (!simpanPerubahan()) {
+        barang.stok_tersedia = stokLama;
+        peminjaman.tanggal_dikembalikan = tanggalLama;
+        peminjaman.status = "Dipinjam";
+        return ServiceResult(false, pesanError::PersistenceError, "Gagal menyimpan pengembalian.");
+    }
     return ServiceResult(true, pesanError::None, "Pengembalian berhasil dicatat.");
 }
 
@@ -125,7 +145,9 @@ bool BorrowingService::cekTerlambat(const Peminjaman& peminjaman) const {
 vector<Peminjaman> BorrowingService::filterPeminjaman(const string& kataKunci, const string& status) const {
     vector<Peminjaman> hasil;
     for (const auto& peminjaman : daftarPeminjaman) {
-        bool cocokKataKunci = kataKunci.empty() || peminjaman.nama_peminjam.find(kataKunci) != string::npos;
+        bool cocokKataKunci = kataKunci.empty() ||
+            peminjaman.nama_peminjam.find(kataKunci) != string::npos ||
+            peminjaman.nim_peminjam.find(kataKunci) != string::npos;
         bool cocokStatus = (status == "Semua") || (peminjaman.status == status) || (status == "Terlambat" && cekTerlambat(peminjaman));
         if (cocokKataKunci && cocokStatus) {
             hasil.push_back(peminjaman);

@@ -12,6 +12,8 @@
 #include <QSpinBox>
 #include <QVBoxLayout>
 
+using namespace std;
+
 namespace {
 
 const int peranStok = Qt::UserRole + 1;
@@ -40,7 +42,7 @@ PeminjamanDialog::PeminjamanDialog(const QList<PilihanBarang> &daftarBarang, QWi
     comboBarang = new QComboBox;
     comboBarang->setFixedHeight(52);
     for (const PilihanBarang &b : daftarBarang) {
-        comboBarang->addItem(b.nama + " " + QChar(0x2022) + " " + b.kategori, b.id);
+        comboBarang->addItem(b.nama, b.id);
         comboBarang->setItemData(comboBarang->count() - 1, b.stokTersedia, peranStok);
     }
 
@@ -127,6 +129,12 @@ void PeminjamanDialog::onSimpan()
         return;
     }
 
+    if (editNim->text().trimmed().isEmpty()) {
+        QMessageBox::warning(this, "Peringatan", "NIM peminjam wajib diisi.");
+        editNim->setFocus();
+        return;
+    }
+
     int stok = comboBarang->currentData(peranStok).toInt();
     if (spinJumlah->value() < 1 || spinJumlah->value() > stok) {
         QMessageBox::warning(this, "Peringatan",
@@ -155,8 +163,7 @@ QString PeminjamanDialog::namaPeminjam() const
 
 QString PeminjamanDialog::nim() const
 {
-    QString teks = bersihkan(editNim->text());
-    return teks.isEmpty() ? QString("-") : teks;
+    return bersihkan(editNim->text());
 }
 
 int PeminjamanDialog::jumlah() const

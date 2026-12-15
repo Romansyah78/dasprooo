@@ -5,6 +5,8 @@
 #include <QPoint>
 #include <QString>
 
+using namespace std;
+
 class QFrame;
 class QLabel;
 class QMouseEvent;

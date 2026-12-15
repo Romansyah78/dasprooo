@@ -1,8 +1,11 @@
 #include "TambahBarangDialog.h"
 #include <QVBoxLayout>
-#include <QHBoxlayout>
+#include <QHBoxLayout>
+#include <QLabel>
 #include <QPushButton>
-#Include <QMassageBox>
+#include <QMessageBox>
+
+using namespace std;
 
 TambahBarangDialog::TambahBarangDialog(QWidget *parent) : QDialog(parent){
     setWindowTitle ( "Tambah Barang Baru");
@@ -20,9 +23,6 @@ TambahBarangDialog::TambahBarangDialog(QWidget *parent) : QDialog(parent){
     inNama = new QLineEdit();
     inNama->setPlaceholderText("Masukkan nama barang");
 
-    cbKategori = new QComboBox();
-    cbKategori->addItems({"Elektronik", "Perabot", "Perlengkapan", "Lainnya"});
-
     inJumlah = new QSpinBox();
     inJumlah->setRange(1, 999);
     inJumlah->setValue(1);
@@ -33,8 +33,6 @@ TambahBarangDialog::TambahBarangDialog(QWidget *parent) : QDialog(parent){
 
     layout->addWidget(new QLabel("Nama barang"));
     layout->addWidget(inNama);
-    layout->addWidget(new QLabel("Kategori"));
-    layout->addWidget(cbKategori);
     layout->addWidget(new QLabel("Jumlah stok"));
     layout->addWidget(inJumlah);
     layout->addWidget(new QLabel("Catatan (opsional)"));
@@ -61,7 +59,6 @@ TambahBarangDialog::TambahBarangDialog(QWidget *parent) : QDialog(parent){
 }
 
 QString TambahBarangDialog::getNamaBarang() const { return inNama->text().trimmed(); }
-QString TambahBarangDialog::getKategori() const { return cbKategori->currentText(); }
 int TambahBarangDialog::getJumlah() const { return inJumlah->value(); }
 QString TambahBarangDialog::getCatatan() const {
     QString c = inCatatan->toPlainText().trimmed();

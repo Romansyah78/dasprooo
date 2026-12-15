@@ -1,7 +1,9 @@
 #include "PeminjamanPage.h"
-#include "../dialogs/PeminjamanDialog.h"
-#include "../dialogs/UbahDurasiDialog.h"
-#include "../dialogs/PengembalianDialog.h"
+#include "../main-func/InventoryService.h"
+#include "../main-func/BorrowingService.h"
+#include "../ui-cpp/dialogs/PeminjamanDialog.h"
+#include "../ui-cpp/dialogs/UbahDurasiDialog.h"
+#include "../ui-cpp/dialogs/PengembalianDialog.h"
 #include <QVBoxLayout>
 #include <QHBoxLayout>
 #include <QGridLayout>
@@ -11,11 +13,13 @@
 #include <QMessageBox>
 #include <QDate>
 
-PeminjamanPage::PeminjamanPage(std::vector<Barang> *daftarBarang,
-                               std::vector<Peminjaman> *daftarPinjam,
+using namespace std;
+
+PeminjamanPage::PeminjamanPage(InventoryService& inventoryService,
+                               BorrowingService& borrowingService,
                                std::function<void()> onDataChangedCallback,
                                QWidget *parent)
-    : QWidget(parent), listBarang(daftarBarang), listPinjam(daftarPinjam), onDataChanged(onDataChangedCallback)
+    : QWidget(parent), inventoryService(inventoryService), borrowingService(borrowingService), onDataChanged(onDataChangedCallback)
 {
     QVBoxLayout *layout = new QVBoxLayout(this);
     layout->setContentsMargins(32, 28, 32, 28);
@@ -82,8 +86,8 @@ PeminjamanPage::PeminjamanPage(std::vector<Barang> *daftarBarang,
     lLayout->addLayout(fRow);
 
     tabelPinjam = new QTableWidget();
-    tabelPinjam->setColumnCount(7);
-    tabelPinjam->setHorizontalHeaderLabels({"ID", "Peminjam", "Barang", "Jml", "Batas kembali", "Status", "Catatan"});
+    tabelPinjam->setColumnCount(8);
+    tabelPinjam->setHorizontalHeaderLabels({"ID", "Peminjam", "NIM", "Barang", "Jml", "Batas kembali", "Status", "Catatan"});
     tabelPinjam->horizontalHeader()->setSectionResizeMode(QHeaderView::Stretch);
     tabelPinjam->setSelectionBehavior(QAbstractItemView::SelectRows);
     tabelPinjam->setEditTriggers(QAbstractItemView::NoEditTriggers);
@@ -181,7 +185,7 @@ PeminjamanPage::PeminjamanPage(std::vector<Barang> *daftarBarang,
 
 QString PeminjamanPage::cariNamaBarang(int idBarang) const
 {
-    for (const auto &b : *listBarang) {
+    for (const auto &b : inventoryService.daftarBarang()) {
         if (b.id_barang == idBarang) return QString::fromStdString(b.nama_barang);
     }
     return "Barang Tidak Ditemukan";
@@ -196,8 +200,8 @@ bool PeminjamanPage::isTerlambat(const Peminjaman &p) const
 
 void PeminjamanPage::refreshTable()
 {
-    int semua = listPinjam->size(), dipinjam = 0, kembali = 0, terlambat = 0;
-    for (const auto &p : *listPinjam) {
+    int semua = static_cast<int>(borrowingService.daftarPinjam().size()), dipinjam = 0, kembali = 0, terlambat = 0;
+    for (const auto &p : borrowingService.daftarPinjam()) {
         if (p.status == "Dikembalikan") kembali++;
         else if (isTerlambat(p)) terlambat++;
         else dipinjam++;
@@ -212,7 +216,7 @@ void PeminjamanPage::refreshTable()
     QString q = searchEdit->text().trimmed();
     tabelPinjam->setRowCount(0);
     int r = 0;
-    for (const auto &p : *listPinjam) {
+    for (const auto &p : borrowingService.daftarPinjam()) {
         bool telat = isTerlambat(p);
         QString statusTampil = telat ? "Terlambat" : QString::fromStdString(p.status);
 
@@ -221,17 +225,20 @@ void PeminjamanPage::refreshTable()
         if (currentFilter == 3 && statusTampil != "Terlambat") continue;
 
         QString peminjam = QString::fromStdString(p.nama_peminjam);
+        QString nim = QString::fromStdString(p.nim_peminjam);
         QString barang = cariNamaBarang(p.id_barang);
-        if (!q.isEmpty() && !peminjam.contains(q, Qt::CaseInsensitive) && !barang.contains(q, Qt::CaseInsensitive)) continue;
+        if (!q.isEmpty() && !peminjam.contains(q, Qt::CaseInsensitive) &&
+            !nim.contains(q, Qt::CaseInsensitive) && !barang.contains(q, Qt::CaseInsensitive)) continue;
 
         tabelPinjam->insertRow(r);
         tabelPinjam->setItem(r, 0, new QTableWidgetItem("#" + QString::number(p.id_peminjaman)));
         tabelPinjam->setItem(r, 1, new QTableWidgetItem(peminjam));
-        tabelPinjam->setItem(r, 2, new QTableWidgetItem(barang));
-        tabelPinjam->setItem(r, 3, new QTableWidgetItem(QString::number(p.jumlah)));
-        tabelPinjam->setItem(r, 4, new QTableWidgetItem(QString::fromStdString(p.tanggal_kembali)));
-        tabelPinjam->setItem(r, 5, new QTableWidgetItem(statusTampil));
-        tabelPinjam->setItem(r, 6, new QTableWidgetItem(QString::fromStdString(p.catatan)));
+        tabelPinjam->setItem(r, 2, new QTableWidgetItem(nim));
+        tabelPinjam->setItem(r, 3, new QTableWidgetItem(barang));
+        tabelPinjam->setItem(r, 4, new QTableWidgetItem(QString::number(p.jumlah)));
+        tabelPinjam->setItem(r, 5, new QTableWidgetItem(QString::fromStdString(p.tanggal_kembali)));
+        tabelPinjam->setItem(r, 6, new QTableWidgetItem(statusTampil));
+        tabelPinjam->setItem(r, 7, new QTableWidgetItem(QString::fromStdString(p.catatan)));
         r++;
     }
 }
@@ -248,7 +255,7 @@ void PeminjamanPage::onSelectionChanged()
     if (r < 0) return;
     int idPinjam = tabelPinjam->item(r, 0)->text().remove("#").toInt();
 
-    for (const auto &p : *listPinjam) {
+    for (const auto &p : borrowingService.daftarPinjam()) {
         if (p.id_peminjaman == idPinjam) {
             QString statusTampil = isTerlambat(p) ? "Terlambat" : QString::fromStdString(p.status);
             lblDetHeader->setText("DETAIL PEMINJAMAN / #" + QString::number(p.id_peminjaman));
@@ -271,50 +278,32 @@ void PeminjamanPage::onSelectionChanged()
 
 void PeminjamanPage::onCatatPeminjamanClicked()
 {
-    if (listBarang->empty()) {
+    if (inventoryService.daftarBarang().empty()) {
         QMessageBox::warning(this, "Kosong", "Belum ada data barang inventaris!");
         return;
     }
 
-    std::vector<OpsiBarang> opsi;
-    for (const auto &b : *listBarang) {
-        opsi.push_back({b.id_barang, QString::fromStdString(b.nama_barang), QString::fromStdString(b.kategori), b.stok_tersedia});
+    QList<PilihanBarang> opsi;
+    for (const auto &b : inventoryService.daftarBarang()) {
+        opsi.append({b.id_barang, QString::fromStdString(b.nama_barang), b.stok_tersedia});
     }
 
     PeminjamanDialog dlg(opsi, this);
     if (dlg.exec() == QDialog::Accepted) {
-        int idB = dlg.getSelectedIdBarang();
-        int jml = dlg.getJumlah();
+        ServiceResult hasil = borrowingService.catatPeminjaman(
+            dlg.idBarang(),
+            dlg.namaPeminjam().toStdString(),
+            dlg.nim().toStdString(),
+            dlg.jumlah(),
+            dlg.tanggalKembali().toStdString(),
+            dlg.catatan().toStdString()
+        );
 
-        for (auto &b : *listBarang) {
-            if (b.id_barang == idB) {
-                if (b.stok_tersedia < jml) {
-                    QMessageBox::warning(this, "Stok Kurang",
-                        QString("Stok tidak mencukupi (tersedia: %1)").arg(b.stok_tersedia));
-                    return;
-                }
-                b.stok_tersedia -= jml;
-                break;
-            }
+        if (!hasil.berhasil) {
+            QMessageBox::warning(this, "Gagal", QString::fromStdString(hasil.pesan));
+            return;
         }
 
-        int maxId = 0;
-        for (const auto &p : *listPinjam) {
-            if (p.id_peminjaman > maxId) maxId = p.id_peminjaman;
-        }
-
-        Peminjaman baru;
-        baru.id_peminjaman = maxId + 1;
-        baru.id_barang = idB;
-        baru.nama_peminjam = dlg.getNamaPeminjam().toStdString();
-        baru.jumlah = jml;
-        baru.tanggal_pinjam = QDate::currentDate().toString("yyyy-MM-dd").toStdString();
-        baru.tanggal_kembali = dlg.getTanggalKembali().toStdString();
-        baru.tanggal_dikembalikan = "-";
-        baru.status = "Dipinjam";
-        baru.catatan = dlg.getCatatan().toStdString();
-
-        listPinjam->push_back(baru);
         refreshTable();
         if (onDataChanged) onDataChanged();
         QMessageBox::information(this, "Berhasil", "Transaksi peminjaman berhasil dicatat!");
@@ -327,14 +316,21 @@ void PeminjamanPage::onUbahDurasiClicked()
     if (r < 0) return;
     int idPinjam = tabelPinjam->item(r, 0)->text().remove("#").toInt();
 
-    for (auto &p : *listPinjam) {
+    for (const auto &p : borrowingService.daftarPinjam()) {
         if (p.id_peminjaman == idPinjam && p.status == "Dipinjam") {
             UbahDurasiDialog dlg(p.id_peminjaman, QString::fromStdString(p.nama_peminjam),
                                  cariNamaBarang(p.id_barang), QString::fromStdString(p.tanggal_pinjam),
                                  QString::fromStdString(p.tanggal_kembali), this);
             if (dlg.exec() == QDialog::Accepted) {
-                QDate batasLama = QDate::fromString(QString::fromStdString(p.tanggal_kembali), "yyyy-MM-dd");
-                p.tanggal_kembali = batasLama.addDays(dlg.getSelisihHari()).toString("yyyy-MM-dd").toStdString();
+                ServiceResult hasil = borrowingService.ubahDurasiPinjam(
+                    p.id_peminjaman, dlg.selisihHari()
+                );
+
+                if (!hasil.berhasil) {
+                    QMessageBox::warning(this, "Gagal", QString::fromStdString(hasil.pesan));
+                    return;
+                }
+
                 refreshTable();
                 onSelectionChanged();
                 if (onDataChanged) onDataChanged();
@@ -351,24 +347,25 @@ void PeminjamanPage::onCatatPengembalianClicked()
     if (r < 0) return;
     int idPinjam = tabelPinjam->item(r, 0)->text().remove("#").toInt();
 
-    for (auto &p : *listPinjam) {
+    for (const auto &p : borrowingService.daftarPinjam()) {
         if (p.id_peminjaman == idPinjam && p.status == "Dipinjam") {
             int stokSekarang = 0;
-            for (const auto &b : *listBarang) {
-                if (b.id_barang == p.id_barang) stokSekarang = b.stok_tersedia;
+            for (const auto &b : inventoryService.daftarBarang()) {
+                if (b.id_barang == p.id_barang) {
+                    stokSekarang = b.stok_tersedia;
+                    break;
+                }
             }
 
             PengembalianDialog dlg(p.id_peminjaman, QString::fromStdString(p.nama_peminjam),
                                    cariNamaBarang(p.id_barang), p.jumlah, stokSekarang, this);
             if (dlg.exec() == QDialog::Accepted) {
-                for (auto &b : *listBarang) {
-                    if (b.id_barang == p.id_barang) {
-                        b.stok_tersedia += p.jumlah;
-                        break;
-                    }
+                ServiceResult hasil = borrowingService.catatPengembalian(p.id_peminjaman);
+
+                if (!hasil.berhasil) {
+                    QMessageBox::warning(this, "Gagal", QString::fromStdString(hasil.pesan));
+                    return;
                 }
-                p.status = "Dikembalikan";
-                p.tanggal_dikembalikan = QDate::currentDate().toString("yyyy-MM-dd").toStdString();
 
                 refreshTable();
                 onSelectionChanged();

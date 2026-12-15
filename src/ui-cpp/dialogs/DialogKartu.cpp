@@ -15,6 +15,8 @@
 #include <QPushButton>
 #include <QVBoxLayout>
 
+using namespace std;
+
 namespace {
 
 const char *gaya = R"(

@@ -1,6 +1,8 @@
 #include "InventoryService.h"
 #include "../read-data/readCsv.h"
 
+using namespace std;
+
 InventoryService::InventoryService(
     vector<Barang>& daftarBarang,
     vector<Peminjaman>& daftarPeminjaman,
@@ -31,6 +33,7 @@ ServiceResult InventoryService::tambahBarang(const string& namaBarang, int stokT
     daftarBarang_.push_back(barangBaru);
 
     if (!simpanPerubahan()) {
+        daftarBarang_.pop_back();
         return ServiceResult(false, pesanError::PersistenceError, "Gagal menyimpan data ke file CSV.");
     }
 

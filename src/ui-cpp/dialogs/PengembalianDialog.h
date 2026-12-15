@@ -5,6 +5,8 @@
 
 #include <QString>
 
+using namespace std;
+
 class QPushButton;
 
 class PengembalianDialog : public DialogKartu

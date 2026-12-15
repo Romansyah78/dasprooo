@@ -1,4 +1,7 @@
 #include "DateService.h"
+#include <cstdio>
+
+using namespace std;
 
 string DateService::ambilTanggalHariIni() {
     time_t now = time(nullptr);

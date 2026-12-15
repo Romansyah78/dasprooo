@@ -1,34 +1,49 @@
 #ifndef MAINWINDOW_H
 #define MAINWINDOW_H
-#include <QtMainWindow>
+
+#include <QMainWindow>
+#include <QPushButton>
 #include <QStackedWidget>
-#include <QpushButton>
 #include <vector>
-#include "DataModels.h"
-#include "../model/barang.h"
-#include "../model/peminjaman.h"
 
-class MainWindow : public QMainWindow{
+#include "../../model/barang.h"
+#include "../../model/peminjaman.h"
+#include "../../read-data/readCsv.h"
+#include "../../main-func/InventoryService.h"
+#include "../../main-func/BorrowingService.h"
+
+using namespace std;
+
+class BarangPage;
+class PeminjamanPage;
+
+class MainWindow : public QMainWindow
+{
     Q_OBJECT
-    public:
-        explicit MainWindow(QWidget *parent = nullptr);
-        ~MainWindow();
 
-        private:
-        std::vector<Barang> daftarBarang;
-        std::vector<Peminjaman> daftarpinjam;
+public:
+    explicit MainWindow(QWidget *parent = nullptr);
+    ~MainWindow();
 
-        QStackedWidget *stackpages;
-        QPushButton *navBtnBarang;
-        QPushButton *navBtnPeminjaman;
+private:
+    vector<Barang> daftarBarang;
+    vector<Peminjaman> daftarPeminjaman;
 
-        BarangPage *barangpage;
-        PeminjamanPage *peminjamPage;
+    CsvRepository repository;
+    InventoryService inventoryService;
+    BorrowingService borrowingService;
 
-        void applyStylesheet();
-        bool muatData();
-        bool simpanData();
-        void isiDataAwal();
+    QStackedWidget *stackedPages;
+    QPushButton *navBtnBarang;
+    QPushButton *navBtnPeminjaman;
+
+    BarangPage *barangPage;
+    PeminjamanPage *peminjamanPage;
+
+    void applyStylesheet();
+    bool muatData();
+    bool simpanData();
+    void isiDataAwal();
 };
-#endif
 
+#endif

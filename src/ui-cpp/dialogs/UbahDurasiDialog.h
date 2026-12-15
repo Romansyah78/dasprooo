@@ -6,6 +6,8 @@
 #include <QDate>
 #include <QString>
 
+using namespace std;
+
 class QDateEdit;
 class QLabel;
 class QPushButton;
