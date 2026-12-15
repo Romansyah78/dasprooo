@@ -2,8 +2,8 @@
 
 using namespace std;
 
-string fileBarang = "../../data/barang.csv";
-string filePeminjaman = "../../data/peminjaman.csv";
+string fileBarang = "data/barang.csv";
+string filePeminjaman = "data/peminjaman.csv";
 
 bool CsvRepository::muatBarang(vector<Barang>& daftarBarang) {
     ifstream file(fileBarang);

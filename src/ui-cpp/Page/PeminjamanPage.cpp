@@ -265,7 +265,7 @@ void PeminjamanPage::onSelectionChanged()
             lblDetJml->setText(QString::number(p.jumlah) + " unit");
             lblDetTglPinjam->setText(QString::fromStdString(p.tanggal_pinjam));
             lblDetBatas->setText(QString::fromStdString(p.tanggal_kembali));
-            lblDetTglKembali->setText(p.tanggal_dikembalikan == "-" ? "Belum dikembalikan" : QString::fromStdString(p.tanggal_dikembalikan));
+            lblDetTglKembali->setText(p.tanggal_dikembalikan.empty() ? "Belum dikembalikan" : QString::fromStdString(p.tanggal_dikembalikan));
             lblDetCatatan->setText(QString::fromStdString(p.catatan));
 
             bool aktif = (p.status == "Dipinjam");
