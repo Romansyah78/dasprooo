@@ -149,7 +149,8 @@ void MainWindow::applyStylesheet()
         #WhiteCard { background-color: #FFFFFF; border: 1px solid #EFE6E9; border-radius: 14px; }
         #FilterPill { background-color: #F3F4F6; color: #4B5563; border-radius: 8px; padding: 6px 12px; font-size: 12px; font-weight: bold; border: none; }
         #FilterPill:checked { background-color: #6B1D35; color: #FFFFFF; }
-        QTableWidget { background-color: #FFFFFF; border: none; gridline-color: #F3F4F6; font-size: 13px; }
+        QTableWidget { background-color: #FFFFFF; color: #1F2937; border: none; gridline-color: #F3F4F6; font-size: 13px; }
+        QTableWidget::item { color: #1F2937; background-color: #FFFFFF; }
         QHeaderView::section { background-color: #FFFFFF; color: #6B7280; font-weight: bold; font-size: 11px; padding: 8px; border: none; border-bottom: 1px solid #E5E7EB; }
         QTableWidget::item:selected { background-color: #F9EBEF; color: #6B1D35; }
     )");

@@ -7,6 +7,7 @@
 #include <QPushButton>
 #include <QHeaderView>
 #include <QMessageBox>
+#include <QDebug>
 
 using namespace std;
 
@@ -123,11 +124,28 @@ BarangPage::BarangPage(InventoryService& inventoryService,
 void BarangPage::refreshTable()
 {
     QString q = searchEdit->text().trimmed();
+
+    const auto& data = inventoryService.daftarBarang();
+
+    qDebug() << "===== BARANG PAGE =====";
+    qDebug() << "Jumlah data dari service:" << data.size();
+    qDebug() << "Search query:" << q;
+
     tabelBarang->setRowCount(0);
+
     int r = 0;
-    for (const auto &b : inventoryService.daftarBarang()) {
+
+    for (const auto& b : data) {
         QString nama = QString::fromStdString(b.nama_barang);
-        if (!q.isEmpty() && !nama.contains(q, Qt::CaseInsensitive)) continue;
+
+        qDebug() << "Data:"
+                 << b.id_barang
+                 << nama
+                 << b.stok_total
+                 << b.stok_tersedia;
+
+        if (!q.isEmpty() && !nama.contains(q, Qt::CaseInsensitive))
+            continue;
 
         tabelBarang->insertRow(r);
         tabelBarang->setItem(r, 0, new QTableWidgetItem(QString::number(b.id_barang)));
@@ -135,7 +153,16 @@ void BarangPage::refreshTable()
         tabelBarang->setItem(r, 2, new QTableWidgetItem(QString::number(b.stok_total) + " unit"));
         tabelBarang->setItem(r, 3, new QTableWidgetItem(QString::number(b.stok_tersedia) + " unit"));
         tabelBarang->setItem(r, 4, new QTableWidgetItem(QString::fromStdString(b.catatan)));
+
         r++;
+    }
+
+    qDebug() << "Jumlah row pada tabel:" << tabelBarang->rowCount();
+
+    if (tabelBarang->rowCount() > 0) {
+        qDebug() << "Item pertama:"
+                 << tabelBarang->item(0, 0)->text()
+                 << tabelBarang->item(0, 1)->text();
     }
 }
 
