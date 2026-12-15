@@ -13,7 +13,10 @@
 
 using namespace std;
 
-MainWindow::MainWindow(QWidget *parent) : QMainWindow(parent)
+MainWindow::MainWindow(QWidget *parent)
+    : QMainWindow(parent),
+      inventoryService(daftarBarang, daftarPeminjaman, repository),
+      borrowingService(daftarBarang, daftarPeminjaman, repository)
 {
     setWindowTitle("LogisTrack - Manajemen Inventaris & Peminjaman");
     resize(1240, 760);
@@ -68,16 +71,12 @@ MainWindow::MainWindow(QWidget *parent) : QMainWindow(parent)
     mainLayout->addWidget(stackedPages);
 
     const auto onDataUpdated = [this]() {
-        if (!simpanData()) {
-            QMessageBox::warning(this, "Penyimpanan gagal",
-                                 "Perubahan data tidak berhasil disimpan ke file CSV.");
-        }
         barangPage->refreshTable();
         peminjamanPage->refreshTable();
     };
 
-    barangPage = new BarangPage(&daftarBarang, onDataUpdated, this);
-    peminjamanPage = new PeminjamanPage(&daftarBarang, &daftarPeminjaman,
+    barangPage = new BarangPage(inventoryService, onDataUpdated, this);
+    peminjamanPage = new PeminjamanPage(inventoryService, borrowingService,
                                         onDataUpdated, this);
     stackedPages->addWidget(barangPage);
     stackedPages->addWidget(peminjamanPage);

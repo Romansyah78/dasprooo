@@ -13,12 +13,15 @@
 
 using namespace std;
 
+class InventoryService;
+class BorrowingService;
+
 class PeminjamanPage : public QWidget
 {
     Q_OBJECT
 public:
-    explicit PeminjamanPage(std::vector<Barang> *daftarBarang,
-                            std::vector<Peminjaman> *daftarPinjam,
+    explicit PeminjamanPage(InventoryService& inventoryService,
+                            BorrowingService& borrowingService,
                             std::function<void()> onDataChangedCallback,
                             QWidget *parent = nullptr);
 
@@ -32,8 +35,8 @@ private slots:
     void onSelectionChanged();
 
 private:
-    std::vector<Barang> *listBarang;
-    std::vector<Peminjaman> *listPinjam;
+    InventoryService& inventoryService;
+    BorrowingService& borrowingService;
     std::function<void()> onDataChanged;
     int currentFilter = 0;
 

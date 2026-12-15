@@ -9,6 +9,8 @@
 #include "../../model/barang.h"
 #include "../../model/peminjaman.h"
 #include "../../read-data/readCsv.h"
+#include "../../main-func/InventoryService.h"
+#include "../../main-func/BorrowingService.h"
 
 using namespace std;
 
@@ -28,6 +30,8 @@ private:
     vector<Peminjaman> daftarPeminjaman;
 
     CsvRepository repository;
+    InventoryService inventoryService;
+    BorrowingService borrowingService;
 
     QStackedWidget *stackedPages;
     QPushButton *navBtnBarang;

@@ -12,18 +12,20 @@
 
 using namespace std;
 
+class InventoryService;
+
 class BarangPage : public QWidget
 {
     Q_OBJECT
  public: 
-    explicit BarangPage(std::vector<Barang> *daftarBarang, std :: function<void()> onDataChangedCallback, QWidget *parent = nullptr);
+    explicit BarangPage(InventoryService& inventoryService, std::function<void()> onDataChangedCallback, QWidget *parent = nullptr);
     void refreshTable();
 private slots:
        void onTambahBarangClicked();
        void onSelectionChanged();
 
 private:
-     std::vector<Barang> *listBarang;
+     InventoryService& inventoryService;
      std::function<void()> onDataChanged;
      QLineEdit *searchEdit;
     QLabel *lblBadge;

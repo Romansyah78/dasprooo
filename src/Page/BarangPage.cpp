@@ -1,4 +1,5 @@
 #include "BarangPage.h"
+#include "../main-func/InventoryService.h"
 #include "../ui-cpp/dialogs/TambahBarangDialog.h"
 #include <QVBoxLayout>
 #include <QHBoxLayout>
@@ -9,10 +10,10 @@
 
 using namespace std;
 
-BarangPage::BarangPage(std::vector<Barang> *daftarBarang,
+BarangPage::BarangPage(InventoryService& inventoryService,
                        std::function<void()> onDataChangedCallback,
                        QWidget *parent)
-    : QWidget(parent), listBarang(daftarBarang), onDataChanged(onDataChangedCallback)
+    : QWidget(parent), inventoryService(inventoryService), onDataChanged(onDataChangedCallback)
 {
     QVBoxLayout *layout = new QVBoxLayout(this);
     layout->setContentsMargins(32, 28, 32, 28);
@@ -124,7 +125,7 @@ void BarangPage::refreshTable()
     QString q = searchEdit->text().trimmed();
     tabelBarang->setRowCount(0);
     int r = 0;
-    for (const auto &b : *listBarang) {
+    for (const auto &b : inventoryService.daftarBarang()) {
         QString nama = QString::fromStdString(b.nama_barang);
         if (!q.isEmpty() && !nama.contains(q, Qt::CaseInsensitive)) continue;
 
@@ -142,17 +143,17 @@ void BarangPage::onTambahBarangClicked()
 {
     TambahBarangDialog dlg(this);
     if (dlg.exec() == QDialog::Accepted) {
-        int maxId = 0;
-        for (const auto &b : *listBarang) {
-            if (b.id_barang > maxId) maxId = b.id_barang;
-        }
-        Barang baru(maxId + 1,
-                     dlg.getNamaBarang().toStdString(),
-                     dlg.getJumlah(),
-                     dlg.getJumlah(),
-                     dlg.getCatatan().toStdString());
+        ServiceResult hasil = inventoryService.tambahBarang(
+            dlg.getNamaBarang().toStdString(),
+            dlg.getJumlah(),
+            dlg.getCatatan().toStdString()
+        );
 
-        listBarang->push_back(baru);
+        if (!hasil.berhasil) {
+            QMessageBox::warning(this, "Gagal", QString::fromStdString(hasil.pesan));
+            return;
+        }
+
         refreshTable();
         if (onDataChanged) onDataChanged();
         QMessageBox::information(this, "Berhasil", "Barang baru berhasil ditambahkan!");
@@ -164,7 +165,7 @@ void BarangPage::onSelectionChanged()
     int r = tabelBarang->currentRow();
     if (r < 0) return;
     int id = tabelBarang->item(r, 0)->text().toInt();
-    for (const auto &b : *listBarang) {
+    for (const auto &b : inventoryService.daftarBarang()) {
         if (b.id_barang == id) {
             lblBadge->setText(QString("ID-%1").arg(b.id_barang));
             lblNamaBarang->setText(QString::fromStdString(b.nama_barang));
