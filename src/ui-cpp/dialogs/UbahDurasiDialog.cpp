@@ -7,6 +7,8 @@
 #include <QPushButton>
 #include <QVBoxLayout>
 
+using namespace std;
+
 UbahDurasiDialog::UbahDurasiDialog(int idPinjam,
                                    const QString &namaPeminjam,
                                    const QString &namaBarang,

@@ -1,187 +1,132 @@
 #include "MainWindow.h"
-#include <QHboxlayout>
-#include <QVBoxLayout>
-#include <QFrame>
-#include <QLabel>
-#include <QButtonGroup>
-#include <fstream>
-#include <sstream>
 
-MainWindow::MainWindow(QWidget *parent) : QMainWindow(parent){
-    setWindowTittle("LogisTrack - Manajemen Invetaris & Peminjaman");
+#include "../../Page/BarangPage.h"
+#include "../../Page/PeminjamanPage.h"
+
+#include <QButtonGroup>
+#include <QFrame>
+#include <QHBoxLayout>
+#include <QLabel>
+#include <QMessageBox>
+#include <QVBoxLayout>
+#include <QWidget>
+
+using namespace std;
+
+MainWindow::MainWindow(QWidget *parent) : QMainWindow(parent)
+{
+    setWindowTitle("LogisTrack - Manajemen Inventaris & Peminjaman");
     resize(1240, 760);
 
-    if(!muatData()|| daftarBarang.empty()){
+    if (!muatData() || daftarBarang.empty()) {
         isiDataAwal();
-        SimpanData();
+        simpanData();
     }
 
-    QWidget *central = new Widget(this);
+    QWidget *central = new QWidget(this);
     setCentralWidget(central);
     QHBoxLayout *mainLayout = new QHBoxLayout(central);
-    mainlayout ->setContentMargins(0, 0, 0, 0);
-    mainLayout ->setSpacing(0);
+    mainLayout->setContentsMargins(0, 0, 0, 0);
+    mainLayout->setSpacing(0);
 
-    //sidebar kiri
+    // Sidebar kiri
     QFrame *sidebar = new QFrame();
-    sidebar ->setobjectName("sidebar");
+    sidebar->setObjectName("Sidebar");
     sidebar->setFixedWidth(230);
-    QVBoxLayout *sidelayout = new QVBoxLayout(sidebar);
+    QVBoxLayout *sideLayout = new QVBoxLayout(sidebar);
     sideLayout->setContentsMargins(20, 20, 20, 20);
-    sideLayout ->setSpacing(10);
+    sideLayout->setSpacing(10);
 
-    QLabel *brandTittle = new QLabel("LogisTrack");
-    brandTittle->setObjectName("brandTitle");
+    QLabel *brandTitle = new QLabel("LogisTrack");
+    brandTitle->setObjectName("BrandTitle");
     QLabel *brandSub = new QLabel("MANAJEMEN INVENTARIS");
     brandSub->setObjectName("BrandSub");
 
     navBtnBarang = new QPushButton(" Barang");
-    navBtnBarang->SetObjectName("NavBtn");
-    navBtnBarang->setCheckaable(true);
+    navBtnBarang->setObjectName("NavBtn");
+    navBtnBarang->setCheckable(true);
     navBtnBarang->setChecked(true);
 
-    navBtnPeminjaman = new QPushButton (" Peminjaman");
+    navBtnPeminjaman = new QPushButton(" Peminjaman");
     navBtnPeminjaman->setObjectName("NavBtn");
     navBtnPeminjaman->setCheckable(true);
 
     QButtonGroup *navGroup = new QButtonGroup(this);
-    navgroup->addButton(navBtnBarang, 0);
+    navGroup->addButton(navBtnBarang, 0);
     navGroup->addButton(navBtnPeminjaman, 1);
 
     sideLayout->addWidget(brandTitle);
     sideLayout->addWidget(brandSub);
     sideLayout->addSpacing(25);
-    sidelayout->addWidget(navBtnBarang);
+    sideLayout->addWidget(navBtnBarang);
     sideLayout->addWidget(navBtnPeminjaman);
     sideLayout->addStretch();
     mainLayout->addWidget(sidebar);
 
-    //stacked pages
-    stackedPaages = new QStackedWidget();
+    // Stacked pages
+    stackedPages = new QStackedWidget(central);
     mainLayout->addWidget(stackedPages);
 
-    auto onDataUpdated = [this](){
-        simpanData();
-        barangpage->refreshTable();
-        peminjamPage->refreshTable();
+    const auto onDataUpdated = [this]() {
+        if (!simpanData()) {
+            QMessageBox::warning(this, "Penyimpanan gagal",
+                                 "Perubahan data tidak berhasil disimpan ke file CSV.");
+        }
+        barangPage->refreshTable();
+        peminjamanPage->refreshTable();
     };
 
     barangPage = new BarangPage(&daftarBarang, onDataUpdated, this);
-    peminjamanPage = new PeminjamanPage(&daftarBarang, &daftarPinjam, onDataUpdated, this);
+    peminjamanPage = new PeminjamanPage(&daftarBarang, &daftarPeminjaman,
+                                        onDataUpdated, this);
     stackedPages->addWidget(barangPage);
     stackedPages->addWidget(peminjamanPage);
 
-    connect(navGroup, &QButtonGroup::idClicked, [this(ind idx)]{
+    connect(navGroup, &QButtonGroup::idClicked, this, [this](int idx) {
         stackedPages->setCurrentIndex(idx);
-        if (idx==0) barangPage->refreshTable();
-        else peminjamanPage->refreshTable();
-
+        if (idx == 0) {
+            barangPage->refreshTable();
+        } else {
+            peminjamanPage->refreshTable();
+        }
     });
 
-    applystylesheet();
+    applyStylesheet();
     barangPage->refreshTable();
     peminjamanPage->refreshTable();
 }
 
-MainWindow::~MainWindow(){
+MainWindow::~MainWindow()
+{
     simpanData();
 }
 
-void MainWindow::isiDataAwal(
-    {
-        daftarBarang = {
-            {1, "proyektor", "Elektronik", 3, 2, "Lensa sudah dibersihkan"},
-            {2, "Laptop", "Elektronik", 5, 5, "Semua dalam kondisi baik"},
-            {3, "Kursi", "Furniture", 20, 15, "Beberapa kursi rusak"},
-            {4, "Meja", "Furniture", 10, 10, "Semua meja dalam kondisi baik"},
-            {5, "Buku Tulis", "Alat Tulis", 50, 50, "Stok cukup banyak"},
-            {6, "Pulpen", "Alat Tulis", 100, 90, "Beberapa pulpen hilang"},
-            {7, "Whiteboard", "Elektronik", 2, 1, "Satu whiteboard rusak"},
-            {8, "Proyektor Mini", "Elektronik", 4, 4, "Semua dalam kondisi baik"},
-            {9, "Kabel HDMI", "Aksesoris Elektronik", 15, 12, "Beberapa kabel rusak"},
-            {10, "Speaker Bluetooth", "Elektronik", 6, 5, "Satu speaker hilang"}
-          };
-          daftarPinjam = {
-            {1, 1, "Rina Nose", "2026-12-05", "_", "Dipinjam", "Untuk Seminar"},
-            {2, 2, "Angelina Jolie", "2026-12-06", "_", "Dipinjam", "Untuk rapat Hima"},
-            {3, 3, "Brad Pitt", "2026-12-07", "_", "Dipinjam", "Untuk Acara"},
-            {4, 4, "Scarlett Johansson", "2026-12-08", "_", "Dipinjam", "Untuk Workshop"},
-            {5, 5, "Chris Hemsworth", "2026-12-09", "_", "Dipinjam", "Untuk Pelatihan"},
-            {6, 6, "Natalie Portman", "2026-12-10", "_", "Dipinjam", "Untuk Rapat Hima"},
-            {7, 7, "Leonardo DiCaprio", "2026-12-11", "_", "Dipinjam", "Untuk Pertemuan"},
-            {8, 8, "Emma Watson", "2026-12-12", "_", "Dipinjam", "Untuk Diskusi"},
-            {9, 9, "Tom Hanks", "2026-12-13", "2026-12-15", "Dikembalikan", "Untuk Seminar"},
-            {10, 10, "Meryl Streep", "2026-12-14", "2026-12-16", "Dikembalikan", "Untuk Workshop"}
-          };
-    }
+void MainWindow::isiDataAwal()
+{
+    daftarBarang = {
+        Barang(1, "Proyektor", 3, 3, "Lensa sudah dibersihkan"),
+        Barang(2, "Laptop", 5, 5, "Semua dalam kondisi baik"),
+        Barang(3, "Kursi", 20, 20, "Beberapa kursi rusak"),
+        Barang(4, "Meja", 10, 10, "Semua meja dalam kondisi baik"),
+        Barang(5, "Buku Tulis", 50, 50, "Stok cukup banyak"),
+        Barang(6, "Pulpen", 100, 100, "Beberapa pulpen hilang"),
+        Barang(7, "Whiteboard", 2, 2, "Satu whiteboard rusak"),
+        Barang(8, "Proyektor Mini", 4, 4, "Semua dalam kondisi baik"),
+        Barang(9, "Kabel HDMI", 15, 15, "Beberapa kabel rusak"),
+        Barang(10, "Speaker Bluetooth", 6, 6, "Satu speaker hilang")
+    };
+
+    daftarPeminjaman.clear();
+}
+
 bool MainWindow::simpanData()
 {
-    std::ofstream fb("barang.csv");
-    if(!fb.is_open()) return false;
-    fb << "id_barang,nama_barang,kategori,stok_total,stok_tersedia,catatan\n";
-    for (const auto &b : daftarBarang){
-        fb << b.id_barang << "," << b.nama_barang << "," << b.kategori << ","
-           << b.stok_total << "," << b.stok_tersedia << "," << b.catatan << "\n";        
-    }
-    fb.close();
-
-    std::ofstream fp("peminjaman.csv");
-    if(!fp.is_open()) return false;
-    fp << "id_peminjaman,id_barang,nama_peminjam,jumlah,tanggal_pinjam,tanggal_dikembalikan,status,catatan\n";
-    for (const auto &p : daftarPinjam){
-        fp << p.id_peminjaman << "," << p.id_barang << "," << p.nama_peminjam << ","
-           << p.jumlah << "," << p.tanggal_pinjam << "," << p.tanggal_dikembalikan
-           << "," << p.status << "," << p.catatan << "\n";        
-    }
-    fp.close();
-    return true;
+    return repository.simpanData(daftarBarang, daftarPeminjaman);
 }
 
 bool MainWindow::muatData()
 {
-    std::ifstream fb("barang.csv");
-    if(!fb.is_open()) return false;
-    daftarBarang.clear();
-    std::string line;
-    std::getline(fb, line); // skip header
-    while (std::getline(fb, line)) {
-        std::stringstream ss(line);
-        std::string id, nama, kat, tot, sedia, cat;
-        std::getline(ss, id, ',');
-        std::getline(ss, nama, ',');
-        std::getline(ss, kat, ',');
-        std::getline(ss, tot, ',');
-        std::getline(ss, sedia, ',');
-        std::getline(ss, cat, ',');
-        if (!id.empty()){
-            daftarBarang.push_back({std::stoi(id), nama, kat, std::stoi(tot), std::stoi(sedia), cat});
-        }
-    }
-    fb.close();
-
-    std::ifstream fp("peminjaman.csv");
-    if (fp.is_open()){
-        daftarPinjam.clear();
-        std::getline(fp, line); // skip header
-        while (std::getline(fp, line)) {
-            std::stringstream ss(line);
-            std::string id, idB, nama, jml, tP, tK, tDik, stat, cat;
-            std::getline(ss, id, ',');
-            std::getline(ss, idB, ',');
-            std::getline(ss, nama, ',');
-            std::getline(ss, jml, ',');
-            std::getline(ss, tP, ',');
-            std::getline(ss, tK, ',');
-            std::getline(ss, tDik, ',');
-            std::getline(ss, stat, ',');
-            std::getline(ss, cat, ',');
-            if (!id.empty()){
-                daftarPinjam.push_back({std::stoi(id), std::stoi(idB), nama, std::stoi(jml), tP, tK, stat, cat});
-            }
-        }
-        fp.close();
-    }
-    return true;
+    return repository.muatData(daftarBarang, daftarPeminjaman);
 }
 
 void MainWindow::applyStylesheet()

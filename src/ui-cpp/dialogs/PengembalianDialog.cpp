@@ -7,6 +7,8 @@
 #include <QPushButton>
 #include <QVBoxLayout>
 
+using namespace std;
+
 namespace {
 
 QHBoxLayout *barisInfo(QLabel *kiri, QLabel *kanan)
