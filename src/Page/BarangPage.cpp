@@ -146,12 +146,11 @@ void BarangPage::onTambahBarangClicked()
         for (const auto &b : *listBarang) {
             if (b.id_barang > maxId) maxId = b.id_barang;
         }
-        Barang baru;
-        baru.id_barang = maxId + 1;
-        baru.nama_barang = dlg.getNamaBarang().toStdString();
-        baru.stok_total = dlg.getJumlah();
-        baru.stok_tersedia = dlg.getJumlah();
-        baru.catatan = dlg.getCatatan().toStdString();
+        Barang baru(maxId + 1,
+                     dlg.getNamaBarang().toStdString(),
+                     dlg.getJumlah(),
+                     dlg.getJumlah(),
+                     dlg.getCatatan().toStdString());
 
         listBarang->push_back(baru);
         refreshTable();
