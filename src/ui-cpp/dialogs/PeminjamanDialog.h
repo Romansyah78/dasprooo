@@ -6,6 +6,8 @@
 #include <QList>
 #include <QString>
 
+using namespace std;
+
 class QComboBox;
 class QDateEdit;
 class QLabel;
@@ -18,7 +20,6 @@ struct PilihanBarang
 {
     int id;
     QString nama;
-    QString kategori;
     int stokTersedia;
 };
 

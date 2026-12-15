@@ -2,13 +2,15 @@
 #define BARANGPAGE_H
 
 #include <QWidget>
-#include <QlineEdit>
+#include <QLineEdit>
 #include <QComboBox>
 #include <QLabel>
 #include <QTableWidget>
-#include <Vector>
+#include <vector>
 #include<functional>
-#include"../ui/DataModels.h
+#include "../model/barang.h"
+
+using namespace std;
 
 class BarangPage : public QWidget
 {
@@ -18,13 +20,12 @@ class BarangPage : public QWidget
     void refreshTable();
 private slots:
        void onTambahBarangClicked();
-       void onSalectionChanged();
+       void onSelectionChanged();
 
 private:
      std::vector<Barang> *listBarang;
      std::function<void()> onDataChanged;
      QLineEdit *searchEdit;
-    QComboBox *filterKategori;
     QLabel *lblBadge;
     QLabel *lblNamaBarang;
     QLabel *lblKetersediaan;

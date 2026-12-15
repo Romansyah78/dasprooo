@@ -8,7 +8,10 @@
 #include <QTableWidget>
 #include <vector>
 #include <functional>
-#include "../ui/DataModels.h"
+#include "../model/barang.h"
+#include "../model/peminjaman.h"
+
+using namespace std;
 
 class PeminjamanPage : public QWidget
 {

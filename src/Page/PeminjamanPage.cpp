@@ -1,7 +1,7 @@
 #include "PeminjamanPage.h"
-#include "../dialogs/PeminjamanDialog.h"
-#include "../dialogs/UbahDurasiDialog.h"
-#include "../dialogs/PengembalianDialog.h"
+#include "../ui-cpp/dialogs/PeminjamanDialog.h"
+#include "../ui-cpp/dialogs/UbahDurasiDialog.h"
+#include "../ui-cpp/dialogs/PengembalianDialog.h"
 #include <QVBoxLayout>
 #include <QHBoxLayout>
 #include <QGridLayout>
@@ -10,6 +10,8 @@
 #include <QHeaderView>
 #include <QMessageBox>
 #include <QDate>
+
+using namespace std;
 
 PeminjamanPage::PeminjamanPage(std::vector<Barang> *daftarBarang,
                                std::vector<Peminjaman> *daftarPinjam,
@@ -82,8 +84,8 @@ PeminjamanPage::PeminjamanPage(std::vector<Barang> *daftarBarang,
     lLayout->addLayout(fRow);
 
     tabelPinjam = new QTableWidget();
-    tabelPinjam->setColumnCount(7);
-    tabelPinjam->setHorizontalHeaderLabels({"ID", "Peminjam", "Barang", "Jml", "Batas kembali", "Status", "Catatan"});
+    tabelPinjam->setColumnCount(8);
+    tabelPinjam->setHorizontalHeaderLabels({"ID", "Peminjam", "NIM", "Barang", "Jml", "Batas kembali", "Status", "Catatan"});
     tabelPinjam->horizontalHeader()->setSectionResizeMode(QHeaderView::Stretch);
     tabelPinjam->setSelectionBehavior(QAbstractItemView::SelectRows);
     tabelPinjam->setEditTriggers(QAbstractItemView::NoEditTriggers);
@@ -221,17 +223,20 @@ void PeminjamanPage::refreshTable()
         if (currentFilter == 3 && statusTampil != "Terlambat") continue;
 
         QString peminjam = QString::fromStdString(p.nama_peminjam);
+        QString nim = QString::fromStdString(p.nim_peminjam);
         QString barang = cariNamaBarang(p.id_barang);
-        if (!q.isEmpty() && !peminjam.contains(q, Qt::CaseInsensitive) && !barang.contains(q, Qt::CaseInsensitive)) continue;
+        if (!q.isEmpty() && !peminjam.contains(q, Qt::CaseInsensitive) &&
+            !nim.contains(q, Qt::CaseInsensitive) && !barang.contains(q, Qt::CaseInsensitive)) continue;
 
         tabelPinjam->insertRow(r);
         tabelPinjam->setItem(r, 0, new QTableWidgetItem("#" + QString::number(p.id_peminjaman)));
         tabelPinjam->setItem(r, 1, new QTableWidgetItem(peminjam));
-        tabelPinjam->setItem(r, 2, new QTableWidgetItem(barang));
-        tabelPinjam->setItem(r, 3, new QTableWidgetItem(QString::number(p.jumlah)));
-        tabelPinjam->setItem(r, 4, new QTableWidgetItem(QString::fromStdString(p.tanggal_kembali)));
-        tabelPinjam->setItem(r, 5, new QTableWidgetItem(statusTampil));
-        tabelPinjam->setItem(r, 6, new QTableWidgetItem(QString::fromStdString(p.catatan)));
+        tabelPinjam->setItem(r, 2, new QTableWidgetItem(nim));
+        tabelPinjam->setItem(r, 3, new QTableWidgetItem(barang));
+        tabelPinjam->setItem(r, 4, new QTableWidgetItem(QString::number(p.jumlah)));
+        tabelPinjam->setItem(r, 5, new QTableWidgetItem(QString::fromStdString(p.tanggal_kembali)));
+        tabelPinjam->setItem(r, 6, new QTableWidgetItem(statusTampil));
+        tabelPinjam->setItem(r, 7, new QTableWidgetItem(QString::fromStdString(p.catatan)));
         r++;
     }
 }
@@ -276,15 +281,15 @@ void PeminjamanPage::onCatatPeminjamanClicked()
         return;
     }
 
-    std::vector<OpsiBarang> opsi;
+    QList<PilihanBarang> opsi;
     for (const auto &b : *listBarang) {
-        opsi.push_back({b.id_barang, QString::fromStdString(b.nama_barang), QString::fromStdString(b.kategori), b.stok_tersedia});
+        opsi.append({b.id_barang, QString::fromStdString(b.nama_barang), b.stok_tersedia});
     }
 
     PeminjamanDialog dlg(opsi, this);
     if (dlg.exec() == QDialog::Accepted) {
-        int idB = dlg.getSelectedIdBarang();
-        int jml = dlg.getJumlah();
+        int idB = dlg.idBarang();
+        int jml = dlg.jumlah();
 
         for (auto &b : *listBarang) {
             if (b.id_barang == idB) {
@@ -306,13 +311,14 @@ void PeminjamanPage::onCatatPeminjamanClicked()
         Peminjaman baru;
         baru.id_peminjaman = maxId + 1;
         baru.id_barang = idB;
-        baru.nama_peminjam = dlg.getNamaPeminjam().toStdString();
+        baru.nama_peminjam = dlg.namaPeminjam().toStdString();
+        baru.nim_peminjam = dlg.nim().toStdString();
         baru.jumlah = jml;
         baru.tanggal_pinjam = QDate::currentDate().toString("yyyy-MM-dd").toStdString();
-        baru.tanggal_kembali = dlg.getTanggalKembali().toStdString();
+        baru.tanggal_kembali = dlg.tanggalKembali().toStdString();
         baru.tanggal_dikembalikan = "-";
         baru.status = "Dipinjam";
-        baru.catatan = dlg.getCatatan().toStdString();
+        baru.catatan = dlg.catatan().toStdString();
 
         listPinjam->push_back(baru);
         refreshTable();
