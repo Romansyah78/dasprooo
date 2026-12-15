@@ -340,7 +340,7 @@ void PeminjamanPage::onUbahDurasiClicked()
                                  QString::fromStdString(p.tanggal_kembali), this);
             if (dlg.exec() == QDialog::Accepted) {
                 QDate batasLama = QDate::fromString(QString::fromStdString(p.tanggal_kembali), "yyyy-MM-dd");
-                p.tanggal_kembali = batasLama.addDays(dlg.getSelisihHari()).toString("yyyy-MM-dd").toStdString();
+                p.tanggal_kembali = batasLama.addDays(dlg.selisihHari()).toString("yyyy-MM-dd").toStdString();
                 refreshTable();
                 onSelectionChanged();
                 if (onDataChanged) onDataChanged();
