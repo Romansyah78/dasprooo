@@ -1,5 +1,7 @@
 #include <QApplication>
 
+using namespace std;
+
 #include "ui-cpp/ui/MainWindow.h"
 
 int main(int argc, char *argv[])
