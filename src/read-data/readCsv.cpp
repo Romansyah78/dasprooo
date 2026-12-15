@@ -1,13 +1,9 @@
 #include "readCsv.h"
 
-#include <sstream>
-
 using namespace std;
 
-namespace {
-const string fileBarang = "data/barang.csv";
-const string filePeminjaman = "data/peminjaman.csv";
-}
+string fileBarang = "data/barang.csv";
+string filePeminjaman = "data/peminjaman.csv";
 
 bool CsvRepository::muatBarang(vector<Barang>& daftarBarang) {
     ifstream file(fileBarang);
@@ -18,26 +14,28 @@ bool CsvRepository::muatBarang(vector<Barang>& daftarBarang) {
 
     string line;
     while (getline(file, line)) {
-        if (line.empty()) continue;
+        Barang barang;
+        size_t pos = 0;
+        int kolom = 0;
 
-        stringstream ss(line);
-        string id, nama, total, tersedia, catatan;
-        if (!getline(ss, id, ',') || !getline(ss, nama, ',') ||
-            !getline(ss, total, ',') || !getline(ss, tersedia, ',')) {
-            cerr << "Format data barang.csv tidak valid." << endl;
-            return false;
+        while ((pos = line.find(',')) != string::npos) {
+            string token = line.substr(0, pos);
+            switch (kolom) {
+                case 0: barang.id_barang = stoi(token); break;
+                case 1: barang.nama_barang = token; break;
+                case 2: barang.stok_total = stoi(token); break;
+                case 3: barang.stok_tersedia = stoi(token); break;
+                case 4: barang.catatan = token; break;
+            }
+            line.erase(0, pos + 1);
+            kolom++;
         }
-        getline(ss, catatan);
+        barang.catatan = line;
 
-        try {
-            daftarBarang.emplace_back(stoi(id), nama, stoi(total), stoi(tersedia),
-                                      catatan.empty() ? "-" : catatan);
-        } catch (const exception&) {
-            cerr << "Data barang.csv mengandung nilai yang tidak valid." << endl;
-            return false;
-        }
+        daftarBarang.push_back(barang);
     }
 
+    file.close();
     return true;
 }
 
@@ -50,49 +48,36 @@ bool CsvRepository::muatPeminjaman(vector<Peminjaman>& daftarPinjam) {
 
     string line;
     while (getline(file, line)) {
-        if (line.empty()) continue;
+        Peminjaman pinjam;
+        size_t pos = 0;
+        int kolom = 0;
 
-        stringstream ss(line);
-        string id, idBarang, nama, nim, jumlah, tanggalPinjam;
-        string tanggalKembali, tanggalDikembalikan, status, catatan;
-
-        if (!getline(ss, id, ',') || !getline(ss, idBarang, ',') ||
-            !getline(ss, nama, ',') || !getline(ss, nim, ',') ||
-            !getline(ss, jumlah, ',') || !getline(ss, tanggalPinjam, ',') ||
-            !getline(ss, tanggalKembali, ',') ||
-            !getline(ss, tanggalDikembalikan, ',') ||
-            !getline(ss, status, ',')) {
-            cerr << "Format data peminjaman.csv tidak valid." << endl;
-            return false;
+        while ((pos = line.find(',')) != string::npos) {
+            string token = line.substr(0, pos);
+            switch (kolom) {
+                case 0: pinjam.id_peminjaman = stoi(token); break;
+                case 1: pinjam.id_barang = stoi(token); break;
+                case 2: pinjam.nama_peminjam = token; break;
+                case 3: pinjam.nim_peminjam = token; break;
+                case 4: pinjam.jumlah = stoi(token); break;
+                case 5: pinjam.tanggal_pinjam = token; break;
+                case 6: pinjam.tanggal_kembali = token; break;
+                case 7: pinjam.tanggal_dikembalikan = token; break;
+                case 8: pinjam.status = token; break;
+            }
+            line.erase(0, pos + 1);
+            kolom++;
         }
-        getline(ss, catatan);
+        pinjam.catatan = line;
 
-        try {
-            Peminjaman pinjam{};
-            pinjam.id_peminjaman = stoi(id);
-            pinjam.id_barang = stoi(idBarang);
-            pinjam.nama_peminjam = nama;
-            pinjam.nim_peminjam = nim;
-            pinjam.jumlah = stoi(jumlah);
-            pinjam.tanggal_pinjam = tanggalPinjam;
-            pinjam.tanggal_kembali = tanggalKembali;
-            pinjam.tanggal_dikembalikan = tanggalDikembalikan;
-            pinjam.status = status;
-            pinjam.catatan = catatan.empty() ? "-" : catatan;
-            daftarPinjam.push_back(pinjam);
-        } catch (const exception&) {
-            cerr << "Data peminjaman.csv mengandung nilai yang tidak valid." << endl;
-            return false;
-        }
+        daftarPinjam.push_back(pinjam);
     }
 
+    file.close();
     return true;
 }
 
-bool CsvRepository::muatData(vector<Barang>& daftarBarang,
-                             vector<Peminjaman>& daftarPinjam) {
-    daftarBarang.clear();
-    daftarPinjam.clear();
+bool CsvRepository::muatData(vector<Barang>& daftarBarang, vector<Peminjaman>& daftarPinjam) {
     return muatBarang(daftarBarang) && muatPeminjaman(daftarPinjam);
 }
 
@@ -111,7 +96,8 @@ bool CsvRepository::simpanBarang(const vector<Barang>& daftarBarang) {
              << barang.catatan << "\n";
     }
 
-    return file.good();
+    file.close();
+    return true;
 }
 
 bool CsvRepository::simpanPeminjaman(const vector<Peminjaman>& daftarPinjam) {
@@ -134,10 +120,10 @@ bool CsvRepository::simpanPeminjaman(const vector<Peminjaman>& daftarPinjam) {
              << pinjam.catatan << "\n";
     }
 
-    return file.good();
+    file.close();
+    return true;
 }
 
-bool CsvRepository::simpanData(const vector<Barang>& daftarBarang,
-                               const vector<Peminjaman>& daftarPinjam) {
+bool CsvRepository::simpanData(const vector<Barang>& daftarBarang, const vector<Peminjaman>& daftarPinjam) {
     return simpanBarang(daftarBarang) && simpanPeminjaman(daftarPinjam);
 }

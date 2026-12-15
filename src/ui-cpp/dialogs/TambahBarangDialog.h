@@ -1,6 +1,5 @@
 #ifndef TAMBAHBARANGDIALOG_H
 #define TAMBAHBARANGDIALOG_H
-
 #include <QDialog>
 #include <QLineEdit>
 #include <QSpinBox>
@@ -9,21 +8,20 @@
 
 using namespace std;
 
-class TambahBarangDialog : public QDialog
-{
+class TambahBarangDialog : public QDialog{
     Q_OBJECT
+    public:
+        explicit TambahBarangDialog(QWidget *parent = nullptr);
+        QString getNamaBarang() const;
+        int getJumlah() const;
+        QString getCatatan() const;
 
-public:
-    explicit TambahBarangDialog(QWidget *parent = nullptr);
+    private:
+        QLineEdit *inNama;
+        QSpinBox *inJumlah;
+        QTextEdit *inCatatan;
 
-    QString getNamaBarang() const;
-    int getJumlah() const;
-    QString getCatatan() const;
-
-private:
-    QLineEdit *inNama;
-    QSpinBox *inJumlah;
-    QTextEdit *inCatatan;
+    
 };
 
 #endif

@@ -1,16 +1,14 @@
 #include "TambahBarangDialog.h"
-
+#include <QVBoxLayout>
 #include <QHBoxLayout>
 #include <QLabel>
-#include <QMessageBox>
 #include <QPushButton>
-#include <QVBoxLayout>
+#include <QMessageBox>
 
 using namespace std;
 
-TambahBarangDialog::TambahBarangDialog(QWidget *parent) : QDialog(parent)
-{
-    setWindowTitle("Tambah Barang Baru");
+TambahBarangDialog::TambahBarangDialog(QWidget *parent) : QDialog(parent){
+    setWindowTitle ( "Tambah Barang Baru");
     setFixedWidth(400);
     setStyleSheet("background-color: #FFFFFF; color: #1F2937;");
 
@@ -30,7 +28,7 @@ TambahBarangDialog::TambahBarangDialog(QWidget *parent) : QDialog(parent)
     inJumlah->setValue(1);
 
     inCatatan = new QTextEdit();
-    inCatatan->setPlaceholderText("Tambahkan deskripsi / catatan barang (opsional)");
+    inCatatan->setPlaceholderText ("Tambahkan deskripsi / catatan barang (opsional)");
     inCatatan->setFixedHeight(70);
 
     layout->addWidget(new QLabel("Nama barang"));
@@ -54,26 +52,16 @@ TambahBarangDialog::TambahBarangDialog(QWidget *parent) : QDialog(parent)
     connect(btnSimpan, &QPushButton::clicked, [this]() {
         if (inNama->text().trimmed().isEmpty()) {
             QMessageBox::warning(this, "Validasi", "Nama barang tidak boleh kosong!");
-            inNama->setFocus();
             return;
         }
         accept();
     });
 }
 
-QString TambahBarangDialog::getNamaBarang() const
-{
-    return inNama->text().trimmed();
-}
-
-int TambahBarangDialog::getJumlah() const
-{
-    return inJumlah->value();
-}
-
-QString TambahBarangDialog::getCatatan() const
-{
+QString TambahBarangDialog::getNamaBarang() const { return inNama->text().trimmed(); }
+int TambahBarangDialog::getJumlah() const { return inJumlah->value(); }
+QString TambahBarangDialog::getCatatan() const {
     QString c = inCatatan->toPlainText().trimmed();
-    c.replace(",", ";");
+    c.replace(",", ";"); 
     return c.isEmpty() ? "-" : c;
 }
