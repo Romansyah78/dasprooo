@@ -8,7 +8,7 @@
 #include <QTableWidget>
 #include <vector>
 #include<functional>
-#include "../model/barang.h"
+#include "../../model/barang.h"
 
 using namespace std;
 

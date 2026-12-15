@@ -8,8 +8,8 @@
 #include <QTableWidget>
 #include <vector>
 #include <functional>
-#include "../model/barang.h"
-#include "../model/peminjaman.h"
+#include "../../model/barang.h"
+#include "../../model/peminjaman.h"
 
 using namespace std;
 

@@ -1,9 +1,9 @@
 #include "PeminjamanPage.h"
-#include "../main-func/InventoryService.h"
-#include "../main-func/BorrowingService.h"
-#include "../ui-cpp/dialogs/PeminjamanDialog.h"
-#include "../ui-cpp/dialogs/UbahDurasiDialog.h"
-#include "../ui-cpp/dialogs/PengembalianDialog.h"
+#include "../../main-func/InventoryService.h"
+#include "../../main-func/BorrowingService.h"
+#include "../../ui-cpp/dialogs/PeminjamanDialog.h"
+#include "../../ui-cpp/dialogs/UbahDurasiDialog.h"
+#include "../../ui-cpp/dialogs/PengembalianDialog.h"
 #include <QVBoxLayout>
 #include <QHBoxLayout>
 #include <QGridLayout>

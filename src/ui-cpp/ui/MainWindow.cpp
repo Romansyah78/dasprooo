@@ -1,7 +1,7 @@
 #include "MainWindow.h"
 
-#include "../../Page/BarangPage.h"
-#include "../../Page/PeminjamanPage.h"
+#include "../Page/BarangPage.h"
+#include "../Page/PeminjamanPage.h"
 
 #include <QButtonGroup>
 #include <QFrame>

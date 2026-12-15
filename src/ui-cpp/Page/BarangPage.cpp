@@ -1,6 +1,6 @@
 #include "BarangPage.h"
-#include "../main-func/InventoryService.h"
-#include "../ui-cpp/dialogs/TambahBarangDialog.h"
+#include "../../main-func/InventoryService.h"
+#include "../../ui-cpp/dialogs/TambahBarangDialog.h"
 #include <QVBoxLayout>
 #include <QHBoxLayout>
 #include <QFrame>

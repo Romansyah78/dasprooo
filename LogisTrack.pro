@@ -8,8 +8,8 @@ INCLUDEPATH += src
 
 SOURCES += \
     src/main.cpp \
-    src/Page/BarangPage.cpp \
-    src/Page/PeminjamanPage.cpp \
+    src/ui-cpp/Page/BarangPage.cpp \
+    src/ui-cpp/Page/PeminjamanPage.cpp \
     src/main-func/BorrowingService.cpp \
     src/main-func/DateService.cpp \
     src/main-func/InventoryService.cpp \
@@ -22,8 +22,8 @@ SOURCES += \
     src/ui-cpp/ui/MainWindow.cpp
 
 HEADERS += \
-    src/Page/BarangPage.h \
-    src/Page/PeminjamanPage.h \
+    src/ui-cpp/Page/BarangPage.h \
+    src/ui-cpp/Page/PeminjamanPage.h \
     src/main-func/BorrowingService.h \
     src/main-func/DateService.h \
     src/main-func/InventoryService.h \
