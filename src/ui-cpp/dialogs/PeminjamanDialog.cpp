@@ -29,18 +29,18 @@ QString bersihkan(QString teks)
 }
 
 PeminjamanDialog::PeminjamanDialog(const QList<PilihanBarang> &daftarBarang, QWidget *parent)
-    : DialogKartu("PEMINJAMAN BARU", "Catat peminjaman", 30, 2, 760, parent)
+    : DialogKartu("PEMINJAMAN BARU", "Catat peminjaman", 30, 2, 450, parent)
 {
     editNama = new QLineEdit;
     editNama->setPlaceholderText("Nama lengkap peminjam");
-    editNama->setFixedHeight(52);
+    editNama->setFixedHeight(36);
 
     editNim = new QLineEdit;
     editNim->setPlaceholderText("Masukkan NIM mahasiswa");
-    editNim->setFixedHeight(52);
+    editNim->setFixedHeight(36);
 
     comboBarang = new QComboBox;
-    comboBarang->setFixedHeight(52);
+    comboBarang->setFixedHeight(36);
     for (const PilihanBarang &b : daftarBarang) {
         comboBarang->addItem(b.nama, b.id);
         comboBarang->setItemData(comboBarang->count() - 1, b.stokTersedia, peranStok);
@@ -51,52 +51,52 @@ PeminjamanDialog::PeminjamanDialog(const QList<PilihanBarang> &daftarBarang, QWi
 
     spinJumlah = new QSpinBox;
     spinJumlah->setButtonSymbols(QAbstractSpinBox::NoButtons);
-    spinJumlah->setFixedSize(210, 52);
+    spinJumlah->setFixedSize(160, 36);
 
     dateTglPinjam = new QDateEdit(QDate::currentDate());
     dateTglPinjam->setDisplayFormat("yyyy-MM-dd");
     dateTglPinjam->setButtonSymbols(QAbstractSpinBox::NoButtons);
     dateTglPinjam->setEnabled(false);
-    dateTglPinjam->setFixedHeight(52);
+    dateTglPinjam->setFixedHeight(36);
 
     dateBatasKembali = new QDateEdit(QDate::currentDate().addDays(1));
     dateBatasKembali->setDisplayFormat("yyyy-MM-dd");
     dateBatasKembali->setCalendarPopup(true);
     dateBatasKembali->setMinimumDate(QDate::currentDate());
-    dateBatasKembali->setFixedHeight(52);
+    dateBatasKembali->setFixedHeight(36);
 
     editCatatan = new QPlainTextEdit;
     editCatatan->setPlaceholderText("Tambahkan catatan peminjaman");
-    editCatatan->setFixedHeight(78);
+    editCatatan->setFixedHeight(54);
 
     btnBatal = buatTombol("Batal", "btnBatal", false);
     btnSimpan = buatTombol("Simpan peminjaman", "btnSimpan", true);
 
     QVBoxLayout *v = isi();
-    v->addSpacing(61);
+    v->addSpacing(16);
     v->addWidget(bidang("Nama peminjam", editNama));
-    v->addSpacing(24);
+    v->addSpacing(12);
     v->addWidget(bidang("NIM", editNim));
-    v->addSpacing(24);
+    v->addSpacing(12);
     v->addWidget(bidang("Barang inventaris", comboBarang));
-    v->addSpacing(9);
+    v->addSpacing(4);
     v->addWidget(labelStok);
-    v->addSpacing(26);
+    v->addSpacing(12);
 
     QHBoxLayout *baris = new QHBoxLayout;
     baris->setContentsMargins(0, 0, 0, 0);
-    baris->setSpacing(24);
+    baris->setSpacing(14);
     baris->addWidget(bidang("Jumlah unit", spinJumlah), 0, Qt::AlignTop);
     baris->addWidget(bidang("Tanggal pinjam", dateTglPinjam), 1, Qt::AlignTop);
     v->addLayout(baris);
-    v->addSpacing(24);
+    v->addSpacing(12);
 
     v->addWidget(bidang("Batas pengembalian", dateBatasKembali));
-    v->addSpacing(10);
+    v->addSpacing(4);
     v->addWidget(buatLabel("Tidak boleh sebelum tanggal pinjam.", "petunjuk"));
-    v->addSpacing(24);
+    v->addSpacing(12);
     v->addWidget(bidang("Catatan (opsional)", editCatatan));
-    v->addSpacing(59);
+    v->addSpacing(20);
     tambahTombol(btnBatal, btnSimpan);
 
     connect(comboBarang, QOverload<int>::of(&QComboBox::currentIndexChanged),
