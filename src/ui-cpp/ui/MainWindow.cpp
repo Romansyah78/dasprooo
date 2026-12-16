@@ -140,7 +140,7 @@ void MainWindow::applyStylesheet()
         #KickerLabel { background: transparent; font-size: 10px; font-weight: bold; color: #9CA3AF; letter-spacing: 1px; }
         #PageTitle { background: transparent; font-size: 26px; font-weight: bold; color: #111827; }
         #PageSub { background: transparent; font-size: 13px; color: #6B7280; }
-        #SearchBox { background: #FFFFFF; border: 1px solid #E5E7EB; border-radius: 10px; padding: 10px 14px; font-size: 13px; }
+        #SearchBox { background: #FFFFFF; color: #1F2937 border: 1px solid #E5E7EB; border-radius: 10px; padding: 10px 14px; font-size: 13px; }
         #PrimaryBtn { background-color: #6B1D35; color: #FFFFFF; border-radius: 10px; padding: 10px 18px; font-size: 13px; font-weight: bold; border: none; }
         #PrimaryBtn:hover { background-color: #521427; }
         #SecondaryBtn { background-color: #FFFFFF; color: #374151; border: 1px solid #D1D5DB; border-radius: 10px; padding: 10px 14px; font-size: 13px; font-weight: bold; }
